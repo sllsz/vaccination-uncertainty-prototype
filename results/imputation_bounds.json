@@ -1,0 +1,18 @@
+{
+ "low": {
+  "state_rate": 0.9551946975213673,
+  "counties_below_target": 21,
+  "counties_below_funnel": 15
+ },
+ "mid": {
+  "state_rate": 0.9623739927042858,
+  "counties_below_target": 14,
+  "counties_below_funnel": 13
+ },
+ "high": {
+  "state_rate": 0.9695532878872046,
+  "counties_below_target": 13,
+  "counties_below_funnel": 9
+ },
+ "share_of_children_in_range_only_schools": 0.7091172642290853
+}

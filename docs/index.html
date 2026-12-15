@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Reliable Is Each County's Number? Kindergarten MMR Vaccination in California</title>
+  <meta name="description" content="California kindergarten MMR vaccination by county, 2022-23, shown with how reliable each county's estimate is.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <h1>How Reliable Is Each County's Number? Kindergarten MMR Vaccination in California</h1>
+    <p class="authors">Shuzhou (Shirley) Li</p>
+    <p class="affil">University of Michigan School of Information</p>
+    <nav class="links" aria-label="Pages">
+      <a href="index.html" aria-current="page">Explore the data</a>
+      <a href="experiment.html">Experiment prototype</a>
+      <a href="https://github.com/sllsz/vaccination-uncertainty-prototype">Code</a>
+    </nav>
+  </header>
+
+  <p class="summary" id="summary"></p>
+
+  <section aria-labelledby="h-map">
+    <h2 id="h-map">Find a county</h2>
+    <p class="howto">Darker blue means a higher vaccination rate. Where a county has few kindergartners, its estimate is less certain, so its color fades toward gray and nearby values share one shade.</p>
+    <div class="county-picker">
+      <label for="county-select">County</label>
+      <select id="county-select"></select>
+    </div>
+    <div class="map-layout">
+      <div>
+        <div class="chart" id="map"></div>
+      </div>
+      <div>
+        <div class="detail" id="detail" aria-live="polite"></div>
+        <div class="chart" id="map-legend" style="margin-top:18px"></div>
+        <p class="small muted" style="margin-top:4px">Share of kindergartners with 2 doses. In less certain counties, values that a reader could not tell apart share one shade.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-peers">
+    <h2 id="h-peers">Compare with counties of similar size</h2>
+    <p class="howto" id="peers-intro"></p>
+    <div class="legend-row">
+      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="#23548a"/></svg>County rate</span>
+      <span><svg width="28" height="12" aria-hidden="true"><line x1="2" x2="26" y1="6" y2="6" stroke="#9fbfdc" stroke-width="3" stroke-linecap="round"/></svg>Range of likely values (95%)</span>
+      <span><svg width="22" height="12" aria-hidden="true"><line x1="2" x2="20" y1="6" y2="6" stroke="#5a6370" stroke-width="1.5" stroke-dasharray="6 4"/></svg>95% target</span>
+      <span><svg width="22" height="12" aria-hidden="true"><line x1="2" x2="20" y1="6" y2="6" stroke="#777" stroke-width="1.2"/></svg>Statewide rate</span>
+    </div>
+    <div class="chart" id="peers"></div>
+    <details class="table-view">
+      <summary>Show all 58 counties as a table</summary>
+      <table class="data" id="data-table">
+        <thead><tr>
+          <th class="sortable" data-key="county" tabindex="0">County</th>
+          <th class="sortable" data-key="rate" tabindex="0" aria-sort="ascending">Rate</th>
+          <th>Range of likely values</th>
+          <th class="sortable" data-key="children" tabindex="0">Kindergartners</th>
+          <th>Exact count</th><th>Range only</th><th>Too small to publish</th><th>Did not report</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="small muted">Click a column name to sort. The last four columns count schools by how their 2022-23 value was published.</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-funnel">
+    <h2 id="h-funnel">Which differences are bigger than chance?</h2>
+    <p class="howto"><b>How to read this chart.</b> Each dot is a county. Left to right shows how many kindergartners it has, and bottom to top shows its vaccination rate. In a small county, a few children can move the rate a lot, so small counties land far from 95% more often just by chance. The funnel shows how far from 95% a county of each size could land by chance alone. A dot inside the funnel may truly be at 95%. A dot below the funnel is lower than 95% by more than chance can explain. For example, Siskiyou County (<span data-fill="Siskiyou"></span>) is inside the funnel, while Yuba County (<span data-fill="Yuba"></span>) has almost the same rate but is below it.</p>
+    <div class="legend-row">
+      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#23548a"/></svg>Below the funnel</span>
+      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#8fa3b8"/></svg>Inside the funnel</span>
+      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#b3c0cd"/></svg>Above the funnel</span>
+    </div>
+    <div class="chart" id="funnel"></div>
+    <p class="figure-note">The funnel's edges are set so that chance alone would keep a county inside about 95 times in 100, the same level as each county's range of likely values. With 58 counties, two or three could land outside by chance alone. The vertical axis starts at 75%.</p>
+  </section>
+
+  <section aria-labelledby="h-data">
+    <h2 id="h-data">About the data</h2>
+    <ul class="notes">
+      <li><b>Source.</b> School-level kindergarten immunization data for 2022-23 from the California Department of Public Health. A county's rate is the share of kindergartners in its reporting schools who had two doses of MMR vaccine, weighted by enrollment.</li>
+      <li><b>Published values.</b> To protect students, the state publishes an exact count only for some schools. Others are published as a range, such as "95% or more," and schools with fewer than 20 kindergartners are not published at all. Here a range is replaced by its midpoint, and an unpublished school takes its county's average (Alpine County, where no school is published, takes the state average). The detail card shows how much of each county's number rests on these steps.</li>
+      <li><b>Range of likely values.</b> A 95% Wilson interval that treats a county's kindergartners as one draw from an underlying rate. It reflects the number of children only, not the extra uncertainty from the imputed values above, so it understates the true uncertainty.</li>
+      <li><b>Certainty on the map.</b> An interval narrower than 2 percentage points is "more certain," 2 to 5 points is "less certain," and wider than 5 points is "uncertain." The tiers describe how precise a rate is, not whether it differs from the target. A wide interval can still lie entirely below 95%, as Trinity County's does.</li>
+      <li><b>Counties of similar size.</b> For each county, the 10 counties closest to it in number of kindergartners, measured on a log scale so that 100 and 200 children are as far apart as 10,000 and 20,000.</li>
+      <li><b>Definition.</b> The rate follows the state's definition, which counts all kindergartners. Students in independent study are reported in a separate category, so counties with large independent-study programs, such as Sutter and El Dorado, have low rates.</li>
+    </ul>
+    <p class="source">Data: California Department of Public Health, <a href="https://data.chhs.ca.gov/dataset/school-immunizations-in-kindergarten-by-academic-year">School Immunizations in Kindergarten by Academic Year</a>, 2022-23. Target: Healthy People 2030 objective IID-04. County boundaries: US Census Bureau, via us-atlas.</p>
+  </section>
+</main>
+
+<script src="vendor/d3.v7.min.js"></script>
+<script src="data/ca_counties.js"></script>
+<script src="data/explore.js"></script>
+<script src="js/common.js"></script>
+<script src="js/explore.js"></script>
+</body>
+</html>

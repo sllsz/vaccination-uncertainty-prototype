@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Experiment Prototype: Disclosing the Reliability of County Estimates</title>
+  <meta name="description" content="Stimulus for a 3 by 2 experiment on disclosing the reliability of county vaccination estimates to lay readers.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <h1>Does Disclosing Reliability Help Readers Trust the Right Counties? An Experiment Prototype</h1>
+    <p class="authors">Shuzhou (Shirley) Li</p>
+    <p class="affil">University of Michigan School of Information</p>
+    <nav class="links" aria-label="Pages">
+      <a href="index.html">Explore the data</a>
+      <a href="experiment.html" aria-current="page">Experiment prototype</a>
+      <a href="https://github.com/sllsz/vaccination-uncertainty-prototype">Code</a>
+    </nav>
+  </header>
+
+  <p class="summary">This page is the stimulus for a planned online experiment with non-expert adults. Each participant would see one of six versions of the same chart: three ways of disclosing how reliable each county's estimate is (none, text, or the same text plus a visual interval), crossed with a label on counties whose records went through automated cleaning. The numbers are simulated from real 2022-23 county rates, so the researcher knows how reliable every estimate is and can score whether a reader's trust matches it. A participant first picks the county most likely to be below the vaccination target, then rates trust in each county's number, one county at a time.</p>
+
+  <div class="researcher-panel" role="group" aria-label="Researcher controls">
+    <div class="panel-title">Researcher controls (not shown to participants)</div>
+    <div class="controls">
+      <div>
+        <span class="control-label" id="lab-disc">Disclosure</span>
+        <div class="segmented" data-control="disclosure" aria-labelledby="lab-disc">
+          <button type="button" data-value="none">None</button>
+          <button type="button" data-value="text">Text</button>
+          <button type="button" data-value="interval">Visual interval</button>
+        </div>
+      </div>
+      <div>
+        <span class="control-label" id="lab-label">Automated cleaning label</span>
+        <div class="segmented" data-control="label" aria-labelledby="lab-label">
+          <button type="button" data-value="off">Off</button>
+          <button type="button" data-value="on">On</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:14px">
+        <input type="checkbox" id="researcher"><label for="researcher">Show true rates</label>
+      </div>
+      <div><button type="button" class="btn secondary" id="restart">Start over</button></div>
+    </div>
+    <div class="condition-note" id="condition-note" aria-live="polite"></div>
+  </div>
+
+  <div class="frame-caption">What a participant sees</div>
+  <div class="participant">
+    <div class="progress" id="progress"></div>
+    <p class="task" id="task"></p>
+    <h2>Kindergartners with 2 doses of MMR vaccine, by county</h2>
+    <p class="sub">Twelve California counties, sorted from the lowest to the highest estimate.</p>
+    <div class="legend-row" id="legend" style="justify-content:flex-start"></div>
+    <div class="chart" id="stimulus"></div>
+    <div id="response" aria-live="polite"></div>
+  </div>
+
+  <section aria-labelledby="h-gen">
+    <h2 id="h-gen">How the displayed numbers were generated</h2>
+    <ol class="notes">
+      <li><b>True rates.</b> Each county's true rate is its real 2022-23 two-dose MMR rate, computed from the California Department of Public Health's school-level data (<span data-fill="n_schools"></span> reporting schools, <span data-fill="enrollment"></span> kindergartners). See the explore page for how suppressed values were handled.</li>
+      <li><b>Reporting.</b> Each school's number of vaccinated children was drawn from a binomial distribution with the school's enrollment and its county's true rate, so counties with fewer children carry larger sampling error.</li>
+      <li><b>Missing reports.</b> Each school failed to report with probability <span data-fill="p_unreported"></span>. Children in those schools are absent from the estimate.</li>
+      <li><b>Automated cleaning.</b> <span data-fill="n_cleaned_counties"></span> of the <span data-fill="n_counties"></span> counties (<span data-fill="p_clean_county"></span>) were given nonstandard records. In those counties each child's record passed through an automated cleaning step with probability <span data-fill="p_cleaned"></span>, and a cleaned record had its status recorded wrongly with probability <span data-fill="p_error"></span>. These are the counties that carry the label.</li>
+      <li><b>Estimation.</b> A beta-binomial empirical Bayes model for small areas, fit to all <span data-fill="n_counties"></span> counties. A beta prior is fit by maximum marginal likelihood (prior mean <span data-fill="prior_mean"></span>, the typical county rate). Each county's estimate is its posterior mean, so estimates for small counties are pulled toward the typical county and their intervals are wider. The interval is the 95% credible interval, shown to participants as a "range of likely values."</li>
+      <li><b>The counties a participant sees.</b> <span data-fill="n_stimulus"></span> counties, chosen by design rather than at random. The 58 counties are split by cleaning label (on or off) and by size (thirds by real kindergarten enrollment), which gives 6 groups. From each group come <span data-fill="per_cell"></span> counties: the one whose true rate is closest to the 95% target and the one farthest from it. Counties where no school reported in the simulated draw are skipped.</li>
+    </ol>
+    <h3>What the experiment would measure</h3>
+    <p class="prose">Participants pick the county most likely to fall below the target, rate their trust in each county's estimate on a 7-point scale, rate their trust in the organization that produced the numbers, and complete the Berlin Numeracy Test. Because each county's expected error is known, trust can be scored county by county against the actual reliability of the estimate.</p>
+    <h3>Check of the simulated estimates</h3>
+    <p class="prose">Across <span data-fill="replicates"></span> repeated simulations, the share of 95% intervals that contained the true rate was:</p>
+    <div class="prose">
+      <table class="data" style="max-width:460px">
+        <thead><tr><th>Counties</th><th>Intervals containing the true rate</th></tr></thead>
+        <tbody>
+          <tr><td>Without automated cleaning</td><td data-fill="coverage_not_cleaned"></td></tr>
+          <tr><td>With automated cleaning</td><td data-fill="coverage_cleaned"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose" style="margin-top:12px">The intervals capture sampling error and missing reports but not cleaning errors, so they miss the truth far more often in cleaned counties. Of the <span data-fill="n_stimulus"></span> counties a participant sees, <span data-fill="stimulus_covered"></span> intervals contain the true rate<span data-fill="miss_note"></span>. Turn on "Show true rates" with the visual interval to see this in large cleaned counties such as Los Angeles and Orange.</p>
+    <h3>Design choices</h3>
+    <ul class="notes">
+      <li><b>A ranked dot plot, not a map.</b> Participants judge counties one by one, and a list supports that task. A map would encode each value a second time in color and add the area bias of choropleth maps to the trust ratings.</li>
+      <li><b>Twelve counties, chosen by design.</b> Rating all 58 counties would take too long and invite misreading across long rows. The 12 counties cover every combination of cleaning label and size, with counties both near and far from the target, so each condition can be tested on counties whose reliability differs in known ways.</li>
+      <li><b>One county at a time for trust ratings.</b> The participant chooses with all 12 counties in view. Each trust rating then highlights one row and dims the rest, so the reader cannot misread which county is being rated, while the other counties stay visible as context.</li>
+      <li><b>One change per condition.</b> Every version uses the same axis and reserves space for the label and the text columns, so versions differ only in the manipulated element.</li>
+      <li><b>Plain words for the interval.</b> The interval is called a "range of likely values," so it is not confused with the 95% target line.</li>
+      <li><b>A neutral label.</b> The cleaning label is a gray outline rather than a warning color, so any change in trust comes from what the label says, not from its color.</li>
+    </ul>
+    <h3>Limitations</h3>
+    <ul class="notes">
+      <li>The reporting, missingness, and cleaning parameters are illustrative values chosen so that each source of error is visible. They are not estimates of real error rates.</li>
+      <li>Every school in a county shares the county's true rate, which ignores differences between schools. Missing reports are random, while real non-reporting may be related to vaccination rates.</li>
+      <li>Coverage varies by county. Mono County, whose true rate (99.5%) is far above the typical county and which has 162 kindergartners, is pulled toward the typical county more than it should be, and its interval contains the truth in only about 78% of simulations.</li>
+      <li>The cleaning label is not a perfect signal. In counties with lower true rates, wrong records in both directions partly cancel, so some labeled counties, such as Glenn and Trinity, keep near-nominal coverage.</li>
+      <li>Every cleaned county uses the same cleaning rates, so the error added by cleaning depends only on a county's size and rate. Among the 6 labeled stimulus counties it ranges from about -0.2 to 1.4 points. Varying the share of cleaned records across counties would give the test of whether a label lowers trust selectively a wider and more balanced range.</li>
+      <li>Four of the 12 stimulus counties have a posterior probability of 1.00 of being below the target, so the step-1 choice cannot yet separate the conditions. It needs a diagnostic pair: a small county with a lower estimate whose interval crosses 95%, beside a large county slightly below the target with a narrow interval.</li>
+      <li>The rating order is fixed in this prototype. In the study it would be randomized for each participant.</li>
+    </ul>
+    <p class="source">Simulation seed <span data-fill="seed"></span>. Data: California Department of Public Health, <a href="https://data.chhs.ca.gov/dataset/school-immunizations-in-kindergarten-by-academic-year">School Immunizations in Kindergarten by Academic Year</a>, 2022-23. Target: Healthy People 2030 objective IID-04.</p>
+  </section>
+</main>
+
+<script src="vendor/d3.v7.min.js"></script>
+<script src="data/experiment.js"></script>
+<script src="js/common.js"></script>
+<script src="js/experiment.js"></script>
+</body>
+</html>
